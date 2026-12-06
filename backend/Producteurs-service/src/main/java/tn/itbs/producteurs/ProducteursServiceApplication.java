@@ -1,4 +1,4 @@
-package tn.itbs.Producteurs_service;
+package tn.itbs.producteurs;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
