@@ -49,7 +49,10 @@ public class JeuDonneesController {
 	public ResponseEntity<String> appliquerConsentement(@PathVariable Long producteurId, @RequestParam Visibilite niveau) {
 		return jeuDonneesService.appliquerConsentement(producteurId, niveau);
 	}
-	
+	@PutMapping("/producteur/{producteurId}/synchroniser")
+	public ResponseEntity<String> synchroniser(@PathVariable Long producteurId) {
+		return jeuDonneesService.synchroniser(producteurId);
+	}
 	@DeleteMapping("/{id}")
 	public ResponseEntity<String> supprimer(@PathVariable Long id) {
 		return jeuDonneesService.supprimer(id);
