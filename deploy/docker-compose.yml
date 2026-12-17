@@ -59,7 +59,7 @@ services:
       - "9095:9095"
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      SPRING_CONFIG_IMPORT: configserver:http://config-server:9096
+      CONFIG_SERVER_URL: http://config-server:9096
       JAVA_TOOL_OPTIONS: -Xmx256m -Dfile.encoding=UTF-8
     depends_on:
       config-server:
@@ -78,7 +78,7 @@ services:
       - "9999:9999"
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      SPRING_CONFIG_IMPORT: configserver:http://config-server:9096
+      CONFIG_SERVER_URL: http://config-server:9096
       JAVA_TOOL_OPTIONS: -Xmx256m -Dfile.encoding=UTF-8
     depends_on:
       config-server:
@@ -91,7 +91,7 @@ services:
     build: ../backend/Producteurs-service
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      SPRING_CONFIG_IMPORT: configserver:http://config-server:9096
+      CONFIG_SERVER_URL: http://config-server:9096
       DB_PASSWORD: ${DB_PASSWORD}
       JAVA_TOOL_OPTIONS: -Xmx256m -Dfile.encoding=UTF-8
     depends_on:
@@ -111,7 +111,7 @@ services:
       - "9091:9091"
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      SPRING_CONFIG_IMPORT: configserver:http://config-server:9096
+      CONFIG_SERVER_URL: http://config-server:9096
       DB_PASSWORD: ${DB_PASSWORD}
       JAVA_TOOL_OPTIONS: -Xmx256m -Dfile.encoding=UTF-8
     depends_on:
