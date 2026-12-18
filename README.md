@@ -58,3 +58,24 @@ Prerequis : Docker Desktop, un fichier deploy/.env (copie de deploy/.env.example
 - Les services utilisent le profil Spring "docker" : la configuration correspondante est fournie par le Config Server
   (fichiers *-docker.properties du depot agrishare-config).
 - Eureka : http://localhost:9095, Gateway : http://localhost:9999
+
+## Images Docker (GitHub Container Registry)
+
+Les images sont publiees sur ghcr.io/roua856 :
+
+| Service | Image |
+|---|---|
+| Config Server | ghcr.io/roua856/agrishare-config-server:1.0 |
+| Eureka | ghcr.io/roua856/agrishare-eureka:1.0 |
+| Gateway | ghcr.io/roua856/agrishare-gateway:1.0 |
+| Producteurs | ghcr.io/roua856/agrishare-producteurs-service:1.0 |
+| DonneesPartagees | ghcr.io/roua856/agrishare-donnees-partagees-service:1.0 |
+
+Construction et publication :
+
+    docker login ghcr.io -u roua856
+    cd deploy
+    docker compose build
+    docker compose push config-server eureka gateway producteurs-service donnees-partagees-service
+
+Les images ne contiennent aucun secret : mots de passe et jetons sont fournis a l'execution (variables d'environnement).
