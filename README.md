@@ -79,3 +79,24 @@ Construction et publication :
     docker compose push config-server eureka gateway producteurs-service donnees-partagees-service
 
 Les images ne contiennent aucun secret : mots de passe et jetons sont fournis a l'execution (variables d'environnement).
+
+## Deploiement Kubernetes
+
+Manifestes dans deploy/k8s (applicables avec kustomize) :
+
+| Fichier | Contenu |
+|---|---|
+| 00-namespace.yaml | namespace agrishare |
+| 10, 11 | MySQL (StatefulSet + volume) pour Producteurs et DonneesPartagees, une base par service |
+| 12-rabbitmq.yaml | RabbitMQ (broker de messages) |
+| 20 a 24 | Config Server, Eureka, Gateway, Producteurs, DonneesPartagees (Deployment + Service) |
+| 25-hpa.yaml | HorizontalPodAutoscaler sur DonneesPartagees (CPU 60 %, 1 a 4 pods) |
+| 30-ingress.yaml | Ingress vers la Gateway (point d'entree unique) |
+
+- Chaque conteneur a des requests et limits CPU et memoire.
+- Les init containers attendent les dependances (Config Server, Eureka, base, RabbitMQ).
+- Les secrets (mot de passe MySQL, jeton Git du Config Server) sont dans le Secret agrishare-secrets, cree par commande, jamais dans Git.
+- Les services utilisent le profil Spring "docker" (noms de services Kubernetes identiques a ceux de docker-compose).
+- Limite connue : RabbitMQ n'a pas de volume persistant (messages en file perdus si le pod redemarre). La limitation de debit de la Gateway est en memoire (par pod).
+
+Application : kubectl apply -k deploy/k8s (voir la section de deploiement cloud).
