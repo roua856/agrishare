@@ -100,3 +100,24 @@ Manifestes dans deploy/k8s (applicables avec kustomize) :
 - Limite connue : RabbitMQ n'a pas de volume persistant (messages en file perdus si le pod redemarre). La limitation de debit de la Gateway est en memoire (par pod).
 
 Application : kubectl apply -k deploy/k8s (voir la section de deploiement cloud).
+
+## Deploiement sur Google Cloud (GKE Autopilot)
+
+Cluster : agrishare-cluster, region europe-west1, GKE Autopilot (metrics-server gere par Google).
+
+    gcloud container clusters create-auto agrishare-cluster --region europe-west1
+    gcloud container clusters get-credentials agrishare-cluster --region europe-west1
+    kubectl apply -f deploy/k8s/00-namespace.yaml
+    kubectl -n agrishare create secret generic agrishare-secrets --from-literal=DB_PASSWORD=... --from-literal=GIT_TOKEN=...
+    kubectl apply -k deploy/k8s
+    kubectl apply -f deploy/k8s-cloud/gateway-public.yaml
+
+- Point d'entree public : Service LoadBalancer devant la Gateway Spring Cloud (deploy/k8s-cloud/gateway-public.yaml).
+  Le manifeste Ingress (deploy/k8s/30-ingress.yaml) est prevu pour un cluster avec un controleur nginx.
+- L'acces au load balancer est limite a une adresse IP (loadBalancerSourceRanges) en dehors des demonstrations.
+- Test de montee en charge de l'HPA : kubectl apply -f deploy/k8s-cloud/load-generator.yaml
+  (DonneesPartagees passe de 1 a 4 pods quand la CPU depasse 60 % de la request, puis redescend).
+- Scenario de resilience : kubectl -n agrishare scale deployment producteurs-service --replicas=0, creation d'un jeu de donnees
+  (visibilite effective PRIVE grace au circuit breaker et a la politique restrictive), puis retablissement et resynchronisation.
+- Limites connues : les routes /api/** ne sont pas authentifiees (Keycloak prevu en bonus), RabbitMQ sans volume persistant,
+  limitation de debit de la Gateway en memoire (par pod).
