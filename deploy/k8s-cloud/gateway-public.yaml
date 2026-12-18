@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway-public
+  namespace: agrishare
+spec:
+  type: LoadBalancer
+  selector:
+    app: gateway
+  loadBalancerSourceRanges:
+    - 102.104.19.95/32
+  ports:
+    - port: 80
+      targetPort: 9999
