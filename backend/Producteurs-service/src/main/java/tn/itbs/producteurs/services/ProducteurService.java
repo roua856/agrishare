@@ -10,6 +10,7 @@ import tn.itbs.producteurs.entities.Producteur;
 import tn.itbs.producteurs.entities.RoleProducteur;
 import tn.itbs.producteurs.entities.StatutProducteur;
 import tn.itbs.producteurs.dtos.ProducteurDto;
+import tn.itbs.producteurs.events.TypeEvenement;
 import tn.itbs.producteurs.repositories.ProducteurRepository;
 import java.time.LocalDate;
 import java.util.List;
@@ -19,6 +20,8 @@ import java.util.stream.Collectors;
 public class ProducteurService {
 	@Autowired
 	private ProducteurRepository producteurRepository;
+	@Autowired
+	private ProducteurEventPublisher eventPublisher;
 	
 	public ResponseEntity<String> ajouter(Producteur producteur) {
 		producteurRepository.findByEmail(producteur.getEmail()).ifPresent(p -> {
@@ -58,11 +61,15 @@ public class ProducteurService {
 	public ResponseEntity<String> update(Long id, Producteur prod) {
 		producteurRepository.findById(id).ifPresentOrElse(
 			p -> {
+				RoleProducteur ancienRole = p.getRole();
 				p.setNom(prod.getNom());
 				p.setEmail(prod.getEmail());
 				p.setRegion(prod.getRegion());
 				p.setRole(prod.getRole());
 				producteurRepository.save(p);
+				if (ancienRole != p.getRole()) {
+					eventPublisher.publier(TypeEvenement.ROLE_MODIFIE, p);
+				}
 			},
 			() -> {
 				throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Producteur n'existe pas");
@@ -86,6 +93,7 @@ public class ProducteurService {
 			p -> {
 				p.setStatut(statut);
 				producteurRepository.save(p);
+				eventPublisher.publier(TypeEvenement.STATUT_MODIFIE, p);
 			},
 			() -> {
 				throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Producteur n'existe pas");
@@ -95,12 +103,12 @@ public class ProducteurService {
 	}
 	
 	// Le niveau de consentement controle la visibilite des jeux de donnees.
-	// L'evenement RabbitMQ sera ajoute ici a l'etape B7.
 	public ResponseEntity<String> changerConsentement(Long id, NiveauConsentement niveau) {
 		producteurRepository.findById(id).ifPresentOrElse(
 			p -> {
 				p.setConsentement(niveau);
 				producteurRepository.save(p);
+				eventPublisher.publier(TypeEvenement.CONSENTEMENT_MODIFIE, p);
 			},
 			() -> {
 				throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Producteur n'existe pas");
