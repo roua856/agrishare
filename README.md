@@ -1,2 +1,28 @@
 # AgriShare
 Plateforme de partage de donnees agricoles (Sujet 9).
+
+## Evenement asynchrone : ProducteurEvent (version 1)
+
+Producteurs-service publie un evenement a chaque changement de consentement, de statut ou de role.
+DonneesPartagees-service le consomme et recalcule la visibilite effective des jeux de donnees.
+
+- Exchange : agrishare.producteurs.exchange (topic)
+- Routing key : producteur.event
+- Queue : donnees.producteur.queue (durable)
+- Dead-letter exchange : agrishare.dlx, queue : donnees.producteur.dlq
+- Retry : 3 essais (2 s puis 4 s), puis envoi dans la DLQ
+
+| Champ | Type | Description |
+|---|---|---|
+| eventId | string (UUID) | identifiant unique, sert a l'idempotence |
+| version | integer | version du schema (1) |
+| type | string | CONSENTEMENT_MODIFIE, STATUT_MODIFIE ou ROLE_MODIFIE |
+| producteurId | long | producteur concerne |
+| statut | string | EN_ATTENTE, ACTIF ou SUSPENDU |
+| role | string | PRODUCTEUR, PARTENAIRE ou ADMIN |
+| consentement | string | PRIVE, PARTENAIRES ou PUBLIC |
+| occurredAt | string (ISO 8601) | date de l'evenement |
+
+Regle : visibilite effective = le plus restrictif entre la visibilite demandee du jeu et le consentement ;
+si le producteur n'est pas ACTIF, tous ses jeux sont PRIVE.
+Idempotence : la table processed_event memorise les eventId deja traites.
