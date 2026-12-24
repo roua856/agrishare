@@ -26,3 +26,20 @@ DonneesPartagees-service le consomme et recalcule la visibilite effective des je
 Regle : visibilite effective = le plus restrictif entre la visibilite demandee du jeu et le consentement ;
 si le producteur n'est pas ACTIF, tous ses jeux sont PRIVE.
 Idempotence : la table processed_event memorise les eventId deja traites.
+
+## API publique (lecture seule)
+
+Exposee par la Gateway (port 9999), servie par DonneesPartagees-service.
+
+| Endpoint | Acces | Contenu |
+|---|---|---|
+| GET /public/datasets | public | jeux dont la visibilite effective est PUBLIC (filtres format, page, size) |
+| GET /public/datasets/{id} | public | un jeu public, 404 sinon |
+| GET /public/datasets/{id}/metadata | public | metadonnees d'un jeu public |
+| GET /partner/datasets (+ /{id}, /{id}/metadata) | en-tete X-API-KEY | jeux PUBLIC et PARTENAIRES |
+
+- Toute methode autre que GET et HEAD recoit 405 (API en lecture seule).
+- Cle API absente ou invalide sur /partner : 401.
+- Limitation de debit : 60 requetes par minute et par client (IP ou cle API), au-dela 429 avec l'en-tete Retry-After.
+  Implementation en memoire dans la Gateway (RateLimitFilter). Avec plusieurs instances de Gateway, utiliser Redis.
+- Filtres personnalises de la Gateway : LoggingFilter (journalisation), PublicApiFilter (lecture seule et cle API), RateLimitFilter (limitation de debit).
