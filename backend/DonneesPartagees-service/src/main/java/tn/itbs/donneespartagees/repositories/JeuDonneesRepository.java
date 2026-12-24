@@ -10,4 +10,5 @@ import java.util.List;
 public interface JeuDonneesRepository extends JpaRepository<JeuDonnees, Long> {
 	List<JeuDonnees> findByProducteurId(Long producteurId);
 	List<JeuDonnees> findByVisibiliteEffective(Visibilite visibiliteEffective);
+	List<JeuDonnees> findByVisibiliteEffectiveIn(List<Visibilite> niveaux);
 }
