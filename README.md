@@ -43,3 +43,18 @@ Exposee par la Gateway (port 9999), servie par DonneesPartagees-service.
 - Limitation de debit : 60 requetes par minute et par client (IP ou cle API), au-dela 429 avec l'en-tete Retry-After.
   Implementation en memoire dans la Gateway (RateLimitFilter). Avec plusieurs instances de Gateway, utiliser Redis.
 - Filtres personnalises de la Gateway : LoggingFilter (journalisation), PublicApiFilter (lecture seule et cle API), RateLimitFilter (limitation de debit).
+
+## Execution avec Docker
+
+Prerequis : Docker Desktop, un fichier deploy/.env (copie de deploy/.env.example) avec DB_PASSWORD et GIT_TOKEN.
+
+    cd deploy
+    docker compose build
+    docker compose up -d
+
+- Un Dockerfile par service (backend/<service>/Dockerfile), construction multi-etapes (Maven puis JRE 17).
+- Deux bases MySQL distinctes (mysql-producteurs, mysql-donnees), aucune base partagee.
+- RabbitMQ avec interface de gestion : http://localhost:15672
+- Les services utilisent le profil Spring "docker" : la configuration correspondante est fournie par le Config Server
+  (fichiers *-docker.properties du depot agrishare-config).
+- Eureka : http://localhost:9095, Gateway : http://localhost:9999
