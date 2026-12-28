@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: eureka
+  namespace: agrishare
+  labels:
+    app: eureka
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: eureka
+  template:
+    metadata:
+      labels:
+        app: eureka
+    spec:
+      initContainers:
+        - name: wait-for-dependencies
+          image: busybox:1.36
+          command: ["sh", "-c", "for hp in config-server:9096; do h=${hp%:*}; p=${hp#*:}; until nc -z $h $p; do echo waiting for $hp; sleep 3; done; done"]
+      containers:
+        - name: eureka
+          image: ghcr.io/roua856/agrishare-eureka:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 9095
+          env:
+            - name: JAVA_TOOL_OPTIONS
+              value: "-Xmx256m -Dfile.encoding=UTF-8"
+            - name: CONFIG_SERVER_URL
+              value: http://config-server:9096
+            - name: SPRING_PROFILES_ACTIVE
+              value: docker
+          resources:
+            requests:
+              cpu: 100m
+              memory: 384Mi
+            limits:
+              cpu: 500m
+              memory: 640Mi
+          startupProbe:
+            tcpSocket:
+              port: 9095
+            periodSeconds: 10
+            failureThreshold: 36
+          readinessProbe:
+            tcpSocket:
+              port: 9095
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 9095
+            periodSeconds: 20
+            failureThreshold: 6
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: eureka
+  namespace: agrishare
+spec:
+  selector:
+    app: eureka
+  ports:
+    - port: 9095
+      targetPort: 9095
