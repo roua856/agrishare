@@ -121,3 +121,17 @@ Cluster : agrishare-cluster, region europe-west1, GKE Autopilot (metrics-server 
   (visibilite effective PRIVE grace au circuit breaker et a la politique restrictive), puis retablissement et resynchronisation.
 - Limites connues : les routes /api/** ne sont pas authentifiees (Keycloak prevu en bonus), RabbitMQ sans volume persistant,
   limitation de debit de la Gateway en memoire (par pod).
+
+## Frontend Angular (frontend/agrishare-web)
+
+Angular 21, composants standalone, signaux. Le frontend n'appelle que la Gateway (URLs relatives /api, /public, /partner).
+
+    cd frontend/agrishare-web
+    npm install
+    npx ng serve --proxy-config proxy.conf.json
+
+- Proxy de developpement : proxy.conf.json (cible : Gateway sur le port 9999).
+- Roles : visiteur, producteur, partenaire, administrateur, avec une navigation differente pour chaque role.
+- Connexion de demonstration : le compte est retrouve par son email et doit etre ACTIF. Aucun mot de passe n'est verifie
+  (la vraie authentification est le bonus Keycloak).
+- Le serveur ne stocke pas de fichiers de donnees : un jeu de donnees est un descripteur avec ses metadonnees.
